@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Advanced To-Do List</title>
+  <meta name="description" content="TaskFlow is a modern, advanced to-do list and productivity app with Pomodoro timer, calendar view, statistics dashboard, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="material-icons-round logo-icon">task_alt</span>
+        <h1 class="logo-text">TaskFlow</h1>
+      </div>
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">
+        <span class="material-icons-round">close</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <a href="#" class="nav-item active" data-view="tasks">
+        <span class="material-icons-round">inbox</span>
+        <span class="nav-label">All Tasks</span>
+        <span class="nav-badge" id="badgeAll">0</span>
+      </a>
+      <a href="#" class="nav-item" data-view="today">
+        <span class="material-icons-round">today</span>
+        <span class="nav-label">Today</span>
+        <span class="nav-badge" id="badgeToday">0</span>
+      </a>
+      <a href="#" class="nav-item" data-view="calendar">
+        <span class="material-icons-round">calendar_month</span>
+        <span class="nav-label">Calendar</span>
+      </a>
+      <a href="#" class="nav-item" data-view="stats">
+        <span class="material-icons-round">bar_chart</span>
+        <span class="nav-label">Statistics</span>
+      </a>
+      <a href="#" class="nav-item" data-view="focus">
+        <span class="material-icons-round">center_focus_strong</span>
+        <span class="nav-label">Focus Mode</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-section">
+      <h3 class="sidebar-section-title">Categories</h3>
+      <div class="category-filters" id="categoryFilters">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-btn" id="pomodoroOpenBtn" aria-label="Pomodoro Timer">
+        <span class="material-icons-round">timer</span>
+        <span>Pomodoro</span>
+      </button>
+      <button class="sidebar-btn" id="exportBtn" aria-label="Export Tasks">
+        <span class="material-icons-round">download</span>
+        <span>Export</span>
+      </button>
+      <button class="sidebar-btn" id="themeToggle" aria-label="Toggle theme">
+        <span class="material-icons-round" id="themeIcon">light_mode</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== OVERLAY (mobile) ===== -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main" id="mainContent">
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open sidebar">
+        <span class="material-icons-round">menu</span>
+      </button>
+      <div class="topbar-search">
+        <span class="material-icons-round search-icon">search</span>
+        <input type="text" id="searchInput" placeholder="Search tasks…" autocomplete="off" />
+      </div>
+      <div class="topbar-filters">
+        <select id="filterPriority" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="filterStatus" aria-label="Filter by status">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- ===== VIEWS ===== -->
+
+    <!-- Tasks View -->
+    <section class="view active" id="viewTasks">
+      <div class="view-header">
+        <h2 class="view-title">All Tasks</h2>
+        <span class="task-count" id="taskCount">0 tasks</span>
+      </div>
+      <div class="task-list" id="taskList">
+        <!-- Task cards rendered by JS -->
+      </div>
+      <div class="empty-state" id="emptyState">
+        <span class="material-icons-round empty-icon">checklist</span>
+        <h3>No tasks yet</h3>
+        <p>Click the + button to add your first task</p>
+      </div>
+    </section>
+
+    <!-- Today View -->
+    <section class="view" id="viewToday">
+      <div class="view-header">
+        <h2 class="view-title">Today's Tasks</h2>
+        <span class="task-count" id="todayCount">0 tasks</span>
+      </div>
+      <div class="task-list" id="todayList"></div>
+      <div class="empty-state" id="emptyToday">
+        <span class="material-icons-round empty-icon">wb_sunny</span>
+        <h3>All clear for today!</h3>
+        <p>No tasks due today. Enjoy your free time or plan ahead.</p>
+      </div>
+    </section>
+
+    <!-- Calendar View -->
+    <section class="view" id="viewCalendar">
+      <div class="view-header">
+        <h2 class="view-title">Calendar</h2>
+        <div class="calendar-nav">
+          <button class="cal-nav-btn" id="calPrev" aria-label="Previous month">
+            <span class="material-icons-round">chevron_left</span>
+          </button>
+          <span class="cal-month-label" id="calMonthLabel">February 2026</span>
+          <button class="cal-nav-btn" id="calNext" aria-label="Next month">
+            <span class="material-icons-round">chevron_right</span>
+          </button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Calendar rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Statistics View -->
+    <section class="view" id="viewStats">
+      <div class="view-header">
+        <h2 class="view-title">Statistics</h2>
+      </div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <span class="material-icons-round stat-icon completed-icon">check_circle</span>
+          <div class="stat-info">
+            <span class="stat-value" id="statCompleted">0</span>
+            <span class="stat-label">Completed Today</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="material-icons-round stat-icon pending-icon">pending_actions</span>
+          <div class="stat-info">
+            <span class="stat-value" id="statPending">0</span>
+            <span class="stat-label">Pending Tasks</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="material-icons-round stat-icon total-icon">assignment</span>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Total Tasks</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="material-icons-round stat-icon productivity-icon">trending_up</span>
+          <div class="stat-info">
+            <span class="stat-value" id="statProductivity">0%</span>
+            <span class="stat-label">Productivity</span>
+          </div>
+        </div>
+      </div>
+      <div class="stats-section">
+        <h3>Overall Progress</h3>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">0% complete</span>
+      </div>
+      <div class="stats-section">
+        <h3>By Priority</h3>
+        <div class="priority-bars" id="priorityBars">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+      <div class="stats-section">
+        <h3>By Category</h3>
+        <div class="category-bars" id="categoryBars">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Focus Mode View -->
+    <section class="view" id="viewFocus">
+      <div class="view-header">
+        <h2 class="view-title">Focus Mode</h2>
+        <div class="focus-filters">
+          <button class="focus-filter-btn active" data-focus="today">Today</button>
+          <button class="focus-filter-btn" data-focus="high">High Priority</button>
+          <button class="focus-filter-btn" data-focus="critical">Critical</button>
+        </div>
+      </div>
+      <div class="task-list" id="focusList"></div>
+      <div class="empty-state" id="emptyFocus">
+        <span class="material-icons-round empty-icon">self_improvement</span>
+        <h3>Nothing to focus on</h3>
+        <p>No tasks match your current focus filter.</p>
+      </div>
+    </section>
+
+    <!-- FAB (Floating Action Button) -->
+    <button class="fab" id="fabAdd" aria-label="Add task">
+      <span class="material-icons-round">add</span>
+    </button>
+  </main>
+
+  <!-- ===== ADD / EDIT TASK MODAL ===== -->
+  <div class="modal-overlay" id="taskModalOverlay">
+    <div class="modal" id="taskModal">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Add New Task</h2>
+        <button class="modal-close" id="taskModalClose" aria-label="Close">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <form id="taskForm" autocomplete="off">
+        <input type="hidden" id="taskId" />
+        <div class="form-group">
+          <label for="taskTitle">Title <span class="required">*</span></label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" required />
+        </div>
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <textarea id="taskDesc" rows="3" placeholder="Add details…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="health">Health</option>
+              <option value="learning">Learning</option>
+              <option value="finance">Finance</option>
+              <option value="errands">Errands</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDueDate">Due Date</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+          <div class="form-group">
+            <label for="taskDueTime">Due Time</label>
+            <input type="time" id="taskDueTime" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskRecurrence">Recurrence</label>
+          <select id="taskRecurrence">
+            <option value="none">None</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="taskReminder" />
+            Enable browser reminder notification
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="taskCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="taskSaveBtn">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== EXPORT MODAL ===== -->
+  <div class="modal-overlay" id="exportModalOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Export Tasks</h2>
+        <button class="modal-close" id="exportModalClose" aria-label="Close">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="export-options">
+        <button class="btn btn-export" id="exportJSON">
+          <span class="material-icons-round">code</span>
+          Export as JSON
+        </button>
+        <button class="btn btn-export" id="exportCSV">
+          <span class="material-icons-round">table_chart</span>
+          Export as CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POMODORO MODAL ===== -->
+  <div class="modal-overlay" id="pomodoroModalOverlay">
+    <div class="modal modal-pomodoro">
+      <div class="modal-header">
+        <h2>Pomodoro Timer</h2>
+        <button class="modal-close" id="pomodoroModalClose" aria-label="Close">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="pomodoro-body">
+        <div class="pomodoro-ring-container">
+          <svg class="pomodoro-ring" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="90" />
+            <circle class="ring-progress" id="pomodoroRing" cx="100" cy="100" r="90" />
+          </svg>
+          <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+        </div>
+        <div class="pomodoro-label" id="pomodoroLabel">Focus Time</div>
+        <div class="pomodoro-controls">
+          <button class="btn btn-primary" id="pomodoroStartBtn">Start</button>
+          <button class="btn btn-secondary" id="pomodoroResetBtn">Reset</button>
+        </div>
+        <div class="pomodoro-sessions">
+          <span>Sessions completed: <strong id="pomodoroSessions">0</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
